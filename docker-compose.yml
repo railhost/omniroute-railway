@@ -1,0 +1,38 @@
+# Local copy of the Railway setup: OmniRoute with its volume, plus a stand-in
+# for an OpenAI-compatible provider (scripts/fake-openai.py) so a chat can run
+# through the gateway without a real key.
+# Used by scripts/smoke-test.sh. The values below are for local testing only.
+name: omniroute-smoke
+
+services:
+  fake-openai:
+    image: python:3.13-slim
+    command: ["python", "-I", "/srv/fake-openai.py"]
+    environment:
+      FAKE_OPENAI_KEY: smoke-openai-key
+    volumes:
+      - ./scripts/fake-openai.py:/srv/fake-openai.py:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  omniroute:
+    build: .
+    image: omniroute-smoke:latest
+    depends_on:
+      fake-openai:
+        condition: service_healthy
+    ports:
+      - "${SMOKE_PORT:-39500}:8080"
+    environment:
+      INITIAL_PASSWORD: ${SMOKE_ADMIN_PASSWORD:-smoke-admin-password}
+      NEXT_PUBLIC_BASE_URL: http://127.0.0.1:${SMOKE_PORT:-39500}
+      # The smoke test talks plain HTTP; Railway serves HTTPS.
+      AUTH_COOKIE_SECURE: "false"
+    volumes:
+      - data:/data
+
+volumes:
+  data:

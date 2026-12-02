@@ -1,0 +1,47 @@
+{
+  "name": "OmniRoute | Self-Hosted AI Gateway (OpenRouter Alternative)",
+  "description": "LLM proxy: one OpenAI API for 375 providers, free tiers, auto fallback",
+  "category": "AI/ML",
+  "icon": "https://raw.githubusercontent.com/cheaper-inference/OmniRoute/1c880c5c95b3f0240d5e4c6c8f0947ec46b5d25e/public/icon-512.png",
+  "services": {
+    "0eaf7f30-1f28-47aa-8976-509d2c137a23": {
+      "name": "OmniRoute",
+      "source": {
+        "repo": "railhost/omniroute-railway",
+        "branch": "main"
+      },
+      "deploy": {
+        "healthcheckPath": "/healthz"
+      },
+      "variables": {
+        "INITIAL_PASSWORD": {
+          "defaultValue": "${{secret(32)}}",
+          "description": "Dashboard password. Only read on the first boot; change it later under Settings → Security.",
+          "isOptional": false
+        },
+        "NEXT_PUBLIC_BASE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public URL of the gateway, used in dashboard links and OAuth callbacks. Set it to your own domain if you add one.",
+          "isOptional": false
+        },
+        "OMNIROUTE_MEMORY_MB": {
+          "defaultValue": "1024",
+          "description": "Node.js heap size in MB. 1024 is enough for chat; raise it to 4096 or more for coding agents with long contexts, and give the service more memory to match.",
+          "isOptional": true
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        }
+      },
+      "volumeMounts": {
+        "0eaf7f30-1f28-47aa-8976-509d2c137a23": {
+          "mountPath": "/data"
+        }
+      }
+    }
+  }
+}
