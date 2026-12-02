@@ -2,7 +2,7 @@
 
 Run [OmniRoute](https://github.com/cheaper-inference/OmniRoute), the self-hosted AI gateway and LLM proxy, on Railway. A self-hosted alternative to OpenRouter and LiteLLM: one OpenAI-compatible API in front of Claude, GPT, Gemini, DeepSeek, Kimi and hundreds of other providers, many with free tiers, with automatic fallback when one hits its quota.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/DRAFT_CODE?utm_medium=integration&utm_source=template&utm_campaign=omniroute)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/bLsun5?utm_medium=integration&utm_source=template&utm_campaign=omniroute)
 
 ## What you get
 
