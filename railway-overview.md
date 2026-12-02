@@ -2,6 +2,8 @@
 
 OmniRoute is an open-source AI gateway and LLM proxy. It puts one OpenAI-compatible API in front of Claude, GPT, Gemini, DeepSeek, Kimi and hundreds of other providers, many with free tiers, and falls back to the next provider when one hits its quota. It is a self-hosted alternative to OpenRouter and LiteLLM.
 
+![The OmniRoute dashboard: usage analytics across providers](https://raw.githubusercontent.com/cheaper-inference/omniroute/f89a025ffb0b1713b3120412e12829fcadd38dfc/docs/screenshots/MainOmniRoute.png)
+
 ## About Hosting OmniRoute
 
 This template runs the official OmniRoute image as one service, with its SQLite database on a Railway volume.
