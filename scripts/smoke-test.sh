@@ -63,12 +63,11 @@ dash() {
 
 json() { python3 -I -c "import json, sys; d = json.load(open(sys.argv[1])); print(eval(sys.argv[2], {'d': d}))" "$WORK/body" "$1"; }
 
-# Keeps the session cookie in COOKIE when the login succeeds; prints the status.
+# Keeps the session cookie in COOKIE when the login succeeds and the status in
+# LOGIN_STATUS. Call it directly, not in $(...), or COOKIE is lost.
 login() {
-  local code
-  code="$(call POST /api/auth/login "{\"password\":\"$1\"}" -H "Origin: $BASE")"
+  LOGIN_STATUS="$(call POST /api/auth/login "{\"password\":\"$1\"}" -H "Origin: $BASE")"
   COOKIE="$(grep -i '^set-cookie: auth_token=' "$WORK/headers" | head -n1 | sed 's/^[^:]*: *//; s/;.*//' | tr -d '\r' || true)"
-  echo "$code"
 }
 
 csrf() {
@@ -105,11 +104,11 @@ done
 [ "$(chat "")" = 401 ] || fail "a chat works without an API key"
 
 echo "== login"
-code="$(login wrong-password-123)"
-[ "$code" = 401 ] || fail "a wrong password was not refused (HTTP $code)"
+login wrong-password-123
+[ "$LOGIN_STATUS" = 401 ] || fail "a wrong password was not refused (HTTP $LOGIN_STATUS)"
 [ -z "$COOKIE" ] || fail "a wrong password got a session cookie"
-code="$(login "$SMOKE_ADMIN_PASSWORD")"
-[ "$code" = 200 ] || fail "login with the generated password failed (HTTP $code)"
+login "$SMOKE_ADMIN_PASSWORD"
+[ "$LOGIN_STATUS" = 200 ] || fail "login with the generated password failed (HTTP $LOGIN_STATUS)"
 [ -n "$COOKIE" ] || fail "login did not set the session cookie"
 csrf
 [ "$(status -H "Cookie: $COOKIE" /dashboard)" = 200 ] || fail "the dashboard did not load after login"
@@ -137,10 +136,10 @@ grep -q 'Hello from the smoke test model.' "$WORK/body" || fail "the chat did no
 echo "== restart keeps the data"
 compose down >/dev/null 2>&1
 start
-code="$(login wrong-password-123)"
-[ "$code" = 401 ] || fail "a wrong password was not refused after restart (HTTP $code)"
-code="$(login "$SMOKE_ADMIN_PASSWORD")"
-[ "$code" = 200 ] || fail "login failed after restart (HTTP $code)"
+login wrong-password-123
+[ "$LOGIN_STATUS" = 401 ] || fail "a wrong password was not refused after restart (HTTP $LOGIN_STATUS)"
+login "$SMOKE_ADMIN_PASSWORD"
+[ "$LOGIN_STATUS" = 200 ] || fail "login failed after restart (HTTP $LOGIN_STATUS)"
 code="$(chat "$KEY")"
 [ "$code" = 200 ] || fail "the API key or provider is gone after restart (HTTP $code)"
 grep -q 'Hello from the smoke test model.' "$WORK/body" || fail "the chat did not work after restart"
