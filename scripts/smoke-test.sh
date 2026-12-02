@@ -129,7 +129,12 @@ code="$(dash POST /api/providers "{\"provider\":\"$NODE\",\"apiKey\":\"smoke-ope
 case "$code" in 200 | 201) ;; *) fail "adding the provider's key failed (HTTP $code)" ;; esac
 
 echo "== a chat goes through the gateway"
-code="$(chat "$KEY")"
+# A new connection stays inactive until OmniRoute's own connection test passes.
+for _ in $(seq 1 30); do
+  code="$(chat "$KEY")"
+  [ "$code" = 200 ] && break
+  sleep 1
+done
 [ "$code" = 200 ] || fail "the chat failed (HTTP $code)"
 grep -q 'Hello from the smoke test model.' "$WORK/body" || fail "the chat did not return the provider's answer"
 
